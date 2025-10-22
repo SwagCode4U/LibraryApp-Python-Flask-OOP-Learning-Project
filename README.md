@@ -165,7 +165,7 @@ This project is licensed under the MIT License — you’re free to use, modify,
 
 👨‍💻 Author
 
-Amit — Python & Flask Learner
+Amit — Python & Flask Developer
 📬 Building cool projects, one app at a time.
 💡 “Every great developer once built their first simple project. Start here.”
 
