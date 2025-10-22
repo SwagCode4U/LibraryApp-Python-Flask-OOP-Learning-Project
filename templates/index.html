@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+ 
+
+    <title>Library Management System</title>
+</head>
+<body>
+    <header>
+        <h1>📚 Python OOP Library</h1>
+        <button id="librarian-button">👩‍🏫 Librarian</button>
+    </header>
+
+    <main>
+        {% for genre, books in categorized_books.items() %}
+            <section class="genre-section">
+                <h2>{{ genre }} Books</h2>
+                <div class="book-list">
+                    {% for book in books %}
+                        <div class="book-card" onclick="openRentModal('{{ book.title }}')">
+                            <img src="{{ url_for('static', filename='assets/' ~ book.cover_image) }}" alt="{{ book.title }}" class="book-cover">
+                            <div class="book-info">
+                                <h3>{{ book.title }}</h3>
+                                <p>{{ book.author }}</p>
+                            </div>
+                        </div>
+                    {% endfor %}
+                </div>
+            </section>
+        {% endfor %}
+    </main>
+
+    <!-- Rent Modal -->
+    <div id="rent-modal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeRentModal()">&times;</span>
+            <h2>📖 Rent a Book</h2>
+            <p id="book-title"></p>
+            <form id="rent-form" action="/rent" method="POST">
+                <input type="hidden" name="title" id="modal-title">
+                <input type="text" name="renter" placeholder="Your Name" required>
+                <input type="number" name="duration" placeholder="Days" required>
+                <button type="submit">Rent Now</button>
+            </form>
+            <p id="notification" class="notification"></p>
+        </div>
+    </div>
+
+    <!-- Librarian Modal -->
+    <div id="librarian-modal" class="modal">
+        <div class="modal-content large-modal">
+            <span class="close" onclick="closeLibrarianModal()">&times;</span>
+            <h2>👩‍🏫 Librarian Dashboard</h2>
+            <div id="rented-books" class="rented-books"></div>
+        </div>
+    </div>
+
+    <script>
+        function openRentModal(title) {
+            document.getElementById('modal-title').value = title;
+            document.getElementById('book-title').innerText = `You’re renting: "${title}"`;
+            document.getElementById('rent-modal').style.display = "flex";
+        }
+
+        function closeRentModal() {
+            document.getElementById('rent-modal').style.display = "none";
+        }
+
+        document.getElementById('rent-form').addEventListener('submit', function (event) {
+            event.preventDefault();
+            fetch('/rent', {
+                method: 'POST',
+                body: new FormData(this)
+            }).then(() => {
+                document.getElementById('notification').innerText = "✅ Book rented successfully!";
+                setTimeout(() => {
+                    closeRentModal();
+                    location.reload();
+                }, 1500);
+            });
+        });
+
+        function openLibrarianModal() {
+            fetch('/view_rentals')
+                .then(response => response.text())
+                .then(data => {
+                    // Extract only the main grid content (not full HTML)
+                    const parser = new DOMParser();
+                    const doc = parser.parseFromString(data, 'text/html');
+                    const rentalsSection = doc.querySelector('.rentals-container');
+            
+                    document.getElementById('rented-books').innerHTML = data;
+                    document.getElementById('librarian-modal').style.display = "flex";
+                });
+        }
+
+        function closeLibrarianModal() {
+            document.getElementById('librarian-modal').style.display = "none";
+        }
+
+        document.getElementById('librarian-button').onclick = openLibrarianModal;
+    </script>
+</body>
+</html>

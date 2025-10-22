@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <title>Librarian Dashboard</title>
+</head>
+<body>
+    <header>
+        <h1>👩‍🏫 Librarian Dashboard</h1>
+        <a href="{{ url_for('index') }}"><button>🏠 Back to Library</button></a>
+    </header>
+
+    <main class="rentals-container">
+        {% if rentals %}
+            <h2 style="color:#ffcc00; text-shadow:0 0 10px #ffcc00;">📚 Current Rentals</h2>
+            <div class="rented-books-grid">
+                {% for rental in rentals %}
+                    <div class="rental-card">
+                        <!-- Book Cover -->
+                        <img src="{{ url_for('static', filename='assets/' ~ rental.cover_image) }}" 
+                             alt="{{ rental.title }}" class="rental-cover">
+
+                        <!-- Rental Info -->
+                        <div class="rental-info">
+                            <h3>{{ rental.title }}</h3>
+                            <p><strong>👤 Renter:</strong> {{ rental.renter }}</p>
+                            <p><strong>⏳ Duration:</strong> {{ rental.duration }} days</p>
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <p style="text-align:center; margin-top:50px;">No books have been rented yet 📭</p>
+        {% endif %}
+    </main>
+</body>
+</html>
